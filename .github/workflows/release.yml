@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create Release
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out code
+      uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.21'
+
+    - name: Run tests
+      run: TMPDIR=/tmp go test -v ./...
+
+    - name: Build release binaries
+      run: |
+        mkdir -p release
+        GOOS=linux GOARCH=amd64 go build -o release/punter-linux-amd64 -ldflags="-s -w"
+        GOOS=linux GOARCH=arm64 go build -o release/punter-linux-arm64 -ldflags="-s -w"
+        GOOS=linux GOARCH=386 go build -o release/punter-linux-386 -ldflags="-s -w"
+        GOOS=linux GOARCH=arm GOARM=7 go build -o release/punter-linux-armv7 -ldflags="-s -w"
+
+    - name: Generate checksums
+      run: |
+        cd release
+        sha256sum * > SHA256SUMS
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          release/punter-linux-amd64
+          release/punter-linux-arm64
+          release/punter-linux-386
+          release/punter-linux-armv7
+          release/SHA256SUMS
+        body: |
+          ## Punter Protocol File Transfer
+
+          Download the appropriate binary for your system:
+          - `punter-linux-amd64` - Linux x86_64
+          - `punter-linux-arm64` - Linux ARM64
+          - `punter-linux-386` - Linux 32-bit
+          - `punter-linux-armv7` - Linux ARM v7
+
+          See [CHANGELOG.md](CHANGELOG.md) for details.
+
+          ## Installation
+
+          ```bash
+          # Download for your architecture
+          wget https://github.com/yourusername/punter/releases/download/${{ github.ref_name }}/punter-linux-amd64
+
+          # Make executable
+          chmod +x punter-linux-amd64
+
+          # Move to your Synchronet directory
+          sudo mv punter-linux-amd64 /sbbs/xtrn/punter/punter
+          ```
+
+          ## Quick Start
+
+          ```bash
+          # Upload from C64
+          punter upload /sbbs/uploads
+
+          # Download to C64
+          punter download /sbbs/files/game.prg
+          ```
+
+          See [README.md](README.md) for full documentation.
+        draft: false
+        prerelease: false
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
