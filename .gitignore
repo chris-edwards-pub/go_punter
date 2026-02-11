@@ -34,3 +34,6 @@ vendor/
 # Environment variables
 .env
 .env.local
+
+# Release directory
+release/
