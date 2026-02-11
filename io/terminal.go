@@ -69,7 +69,7 @@ func (t *Terminal) EnableRawMode() error {
 	}
 
 	// Get current terminal state
-	oldState, err := unix.IoctlGetTermios(int(t.input.Fd()), unix.TCGETS)
+	oldState, err := unix.IoctlGetTermios(int(t.input.Fd()), ioctlGetTermios)
 	if err != nil {
 		return fmt.Errorf("get terminal state: %w", err)
 	}
@@ -93,7 +93,7 @@ func (t *Terminal) EnableRawMode() error {
 	newState.Cc[unix.VTIME] = 0 // We'll handle timeouts ourselves
 
 	// Apply new state
-	if err := unix.IoctlSetTermios(int(t.input.Fd()), unix.TCSETS, &newState); err != nil {
+	if err := unix.IoctlSetTermios(int(t.input.Fd()), ioctlSetTermios, &newState); err != nil {
 		return fmt.Errorf("set terminal state: %w", err)
 	}
 
@@ -112,7 +112,7 @@ func (t *Terminal) DisableRawMode() error {
 		return nil // Not a terminal
 	}
 
-	if err := unix.IoctlSetTermios(int(t.input.Fd()), unix.TCSETS, t.oldState); err != nil {
+	if err := unix.IoctlSetTermios(int(t.input.Fd()), ioctlSetTermios, t.oldState); err != nil {
 		return fmt.Errorf("restore terminal state: %w", err)
 	}
 
@@ -157,7 +157,7 @@ func (t *Terminal) Close() error {
 
 // isTerminal checks if a file descriptor is a terminal
 func isTerminal(f *os.File) bool {
-	_, err := unix.IoctlGetTermios(int(f.Fd()), unix.TCGETS)
+	_, err := unix.IoctlGetTermios(int(f.Fd()), ioctlGetTermios)
 	return err == nil
 }
 

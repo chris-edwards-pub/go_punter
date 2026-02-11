@@ -6,6 +6,10 @@ This document provides guidelines for maintaining and developing the Punter proj
 
 Punter is a Go implementation of the Commodore 64/128 Punter file transfer protocol for Synchronet BBS systems. The project prioritizes compatibility with vintage hardware and reliability over performance.
 
+## Branching Strategy
+
+All work must be done in a feature branch. Never commit directly to `master`. Create a descriptive branch name (e.g., `fix/checksum-rotation`, `feat/rel-file-support`) and submit changes via pull request.
+
 ## Release Semantics
 
 This project follows [Semantic Versioning 2.0.0](https://semver.org/):
